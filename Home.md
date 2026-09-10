@@ -8,6 +8,7 @@ Willkommen bei **ServerCraft** — Server-side Fabric 26.2 Chaos Cubed.
 - [[Enchantments]]
 - [[Recipes]]
 - [[Commands]]
+- [[AutoUpdater]]
 - [[Changelog]]
 
-**ServerCraft** läuft **nur auf dem Server** — Clients brauchen keinen Mod (Vanilla 26.2 reicht).
+**ServerCraft** läuft auf **Client + Server** (`environment: *`) — beide brauchen Fabric Loader 0.19.3 + Fabric API + ServerCraft.jar (gleiche Version, sonst Registry Sync Fehler `custom-server-mod`).

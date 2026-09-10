@@ -4,7 +4,7 @@
 2. **Fabric API 0.158.0+26.2** + **ServerCraft.jar** (aus Releases) in `mods/` legen
 3. Server starten — `Found new data pack custom-server-mod`
 
-**Nur Server braucht Mod!** Client braucht nichts (Vanilla 26.2 reicht, Enchantments + Totem via NBT + Mixins).
+**Client + Server brauchen Mod!** (`environment: *`) — beide `Fabric Loader 0.19.3 + Fabric API 0.158.0+26.2 + ServerCraft.jar` **gleiche Version** in `mods/` (sonst `Registry remapping failed custom-server-mod` beim Joinen).
 
 Test:
 ```
