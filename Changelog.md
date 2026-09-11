@@ -2,35 +2,50 @@
 
 ## ServerCraft — Fabric 26.2 Chaos Cubed
 
-### 2026-09-10 — ServerCraft Rename & Server-Only
-- **Rename:** `Custom Server Mod` → **ServerCraft** (`fabric.mod.json` name, repo `Teufel2211/ServerCraft`, description)
-- **Server-only:** Infinite Totem jetzt **Vanilla `minecraft:totem_of_undying` mit `custom_data:{InfiniteTotem:1b}`** (kein Custom-Item, kein Client-Mod nötig), Rezept 8× Netherite Block + Totem → Gold-Name/Lore/Glint via `components`
-- **Versioning:** Auto-bump `1.0.X` mit Rollover bei 10 (`1.0.10→1.1.0`, `1.10.10→2.0.0`), nur bei erfolgreichem Build gepusht
+### 2026-09-11 — 1.4.9 AutoUpdater + 6-Face Ofen + Sync
+
+- **1.4.9:** `CustomServerModServer.java` fehlender `import DedicatedServerModInitializer` Fix (Build 1.4.9 fail → jetzt ok)
+- **AutoUpdater Wire:** `ServerLifecycleEvents.SERVER_STARTED.register(AutoUpdater::checkOnStartup)` — prüft `releases/latest`, lädt nach `mods/update/`, OP-Broadcast. Vorher existierte Klasse ungenutzt
+- **6-Face Pizza-Ofen:** `models/block/pizza_oven.json` multipart (`front/up/down/back/left/right` → `textures/block/Front.png` etc., je 16×16), `pizza_oven.png` gelöscht. Texturen aus Downloads/Internet
+- **Branches Sync:** `main` ↔ `dev` vollständig gesynct (PR #9-14), beide auf `bc3579a`/`c28422e`, `0 ahead/behind`. `AGENTS.md` neu
+- **README/Wiki:** Fix Encoding (→ statt �), `environment:*` klar, Quickstart, 6-Face Doku, AutoUpdater Detail, Troubleshooting
+
+### 2026-09-10 — 1.4.7 ServerCraft Rename & Fixes
+
+- **Rename:** `Custom Server Mod` → **ServerCraft** (`fabric.mod.json` name, repo `Teufel2211/ServerCraft`)
+- **1.4.7:** `recipe/mace.json` 3×3 (DiamondBlock/NetherStar/HeavyCore/BreezeRod/FlowArmorTrim)
+- **1.4.6:** `category food→misc` + Ingredient-IDs als String (Fix `List is too short` auf 26.2)
+- **1.4.5:** Pizza-Rezepte gefixt
+- **1.4.4:** `TreeFeller` extra brace Fix
+- **Enchantments Dual-Register (1.4.3):** `CustomServerMod.java` + `CustomServerModServer.java` beide mit `static registered` Guard, `environment:*` + 3 Entrypoints, Pizza-Registry nach `main` verschoben. `VersionChecker` + `MsgSpy` bleiben server-only. Fix PR #7, #8
+- **Server-Only Versuch:** kurz `environment: server` (972b883) → zurück zu `*` für Client/Server-Pflicht
+- **Debug:** `DebugCommand` / `VersionCheckerClient` BOM Fixes, `/servercraft debug` + `/servercraft version`
+
+### 2026-09-10 — 1.4.3 Client+Server Pflicht
+
+- `fabric.mod.json: environment server→*` + `main/client/server` entrypoints, `CustomServerMod.java` Pizza/Tomato/Cheese/Dough/Oven in common, `CustomServerModServer.java` nur Handler
 
 ### 2026-09-09 — MsgSpy & Vehicle Telekinesis
-- **MsgSpy:** `/msgspy` / `/socialspy` (OP 4, `Permissions.COMMANDS_OWNER`), `MsgCommandMixin` leitet alle `/msg`/`/tell`/`/w` als `[Spy]` an Operatoren mit aktivem Spy
-- **Vehicle Telekinesis:** `VehicleTelekinesisMixin` für Minecarts/Boote (`VehicleEntity.destroy`), Telekinesis-Werkzeug → direkt ins Inventar
-- **Wiki:** Home, Installation, Enchantments, Recipes, Commands angelegt
+
+- **MsgSpy:** `/msgspy` / `/socialspy` (OP 4, `Permissions.COMMANDS_OWNER`), `MsgCommandMixin` leitet alle `/msg`/`/tell`/`/w` als `[Spy]` an Operatoren
+- **Vehicle Telekinesis:** `VehicleTelekinesisMixin` für Minecarts/Boote
 
 ### 2026-09-05 — Infinite Totem, Auto Smelting, Bedrock Fix
-- **Infinite Totem:** `InfiniteTotemItem` (1 Stack, fireResistant, Glint, Tooltip), Rezept 8× Netherite Block + Totem, `LivingEntity.checkTotemDeathProtection` Mixin, 30s Cooldown (600 ticks)
-- **Auto Smelting:** `auto_smelting` — nur Spitzhacke, Level 1, Green, Weight 5, tradeable, schmilzt via `RecipeType.SMELTING` (`trySmelt`), nicht mit Lumberjack, mit Telekinesis/Excavation kombinierbar (Mixin + Handler)
-- **Bedrock Fix:** `isUnbreakable` (BEDROCK, BARRIER, END_PORTAL, `getDestroySpeed <0`) für Lumberjack/Excavation
 
-### 2026-09-04 — Excavation, Telekinesis Fixes, 3x3
-- **Excavation:** `excavation` — nur Spitzhacke, Level 1, Dark Purple, Weight 1, Treasure (Ancient City ~5% via `weight 1`), **C1: 3×3×1 gerichtet** (XZ/XY/YZ nach LookAngle, 9 Blöcke, 0 Haltbarkeit für 8 Nachbarn)
-- **Telekinesis:** `TelekinesisMixin` (`Block.dropResources` → Inventory, `ci.cancel()`), `VehicleTelekinesisMixin`, kombiniert mit Lumberjack/Excavation via `CombinedEnchantmentHandler` (AFTER, `pickupItemEntitiesAt` Radius 2.5/3.0, `isUnbreakable`)
-- **Fixes:** `isClientSide()` (Level), `ItemEntity` Package, `Block.getDrops`/`hurtAndBreak` 26.2 `ServerLevel`/`ServerPlayer` Signaturen, `Identifier` statt `ResourceLocation`, `hurtAndBreak` etc.
-- **Build:** `gradle --scan`, Loom 1.17.20, Java 25, Fabric Loader 0.19.3, Fabric API 0.158.0+26.2
+- **Infinite Totem:** Vanilla `totem_of_undying` mit `custom_data:{InfiniteTotem:1b}`, Rezept 8× Netherite Block + Totem, `LivingEntity.checkTotemDeathProtection` Mixin, 30s Cooldown
+- **Auto Smelting:** `auto_smelting` — nur Spitzhacke, Green, Weight 5, `RecipeType.SMELTING`, nicht mit Lumberjack
+- **Bedrock Fix:** `isUnbreakable` für Lumberjack/Excavation
+
+### 2026-09-04 — Excavation, Telekinesis Fixes
+
+- **Excavation:** C1 3×3×1 gerichtet, 0 Haltbarkeit für 8 Nachbarn, Ancient City Treasure
+- **Telekinesis:** `TelekinesisMixin` + `VehicleTelekinesisMixin` + `CombinedEnchantmentHandler`
+- Fixes: `isClientSide`, `ItemEntity`, `Block.getDrops`/`hurtAndBreak` 26.2 Signaturen, `Identifier`
 
 ### 2026-09-03 — Telekinesis, Lumberjack, Mace, Trades
-- **Telekinesis:** `telekinesis` — Axt/Spitzhacke/Schaufel (`mining_tools`), Level 1, Aqua, Weight 50, tradeable
-- **Lumberjack:** `lumberjack` — nur Äxte (`axes`), Level 1-3, Gold, Weight 50, `tradeable` via `minecraft:tradeable.json` Override, Holzfäller-Stamm, Blätter bleiben, Sneak deaktiviert
-- **Mace Recipe:** 3×3 `DiamondBlock/NetherStar/DiamondBlock` + `FlowArmorTrim/HeavyCore/FlowArmorTrim` + `DiamondBlock/BreezeRod/DiamondBlock`
-- **Server-only:** `environment: server`, `DedicatedServerModInitializer`, `Identifier` (ResourceLocation → Identifier in 26.2)
+
+- **Telekinesis** Axt/Spitzhacke/Schaufel, **Lumberjack** nur Äxte Lv1-3, Mace-Rezept, `environment: server` initial
 
 ### 2026-08-29 — Initial
-- Fabric 26.2 unobfuscated (Loom 1.17-SNAPSHOT, Gradle 9.5.0, Java 25), `minecraft_version=26.2`, `loader 0.19.3`, `fabric 0.158.0+26.2`
-- CI: `gradle/actions/setup-gradle` + `setup-java` 25, `permissions: contents: write`, `gh release` via `gradle.properties` `version`
-- **Branch Protection** `main` (1 Review, `enforce_admins: false` für Workflow-Bumps), **Merge Commit only** (sicherste)
 
+- Fabric 26.2 unobfuscated (Loom 1.17-SNAPSHOT, Gradle 9.5.0, Java 25), `loader 0.19.3`, `fabric 0.158.0+26.2`, CI `gradle/actions/setup-gradle`, `contents: write`, Branch Protection `main` (enforce_admins false, Merge Commit only)
